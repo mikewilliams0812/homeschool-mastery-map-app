@@ -50,6 +50,34 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true })
 }
 
+export async function PATCH(req: NextRequest) {
+  const { childId, standardCode, is_hidden } = await req.json()
+
+  if (!childId || !standardCode || is_hidden === undefined) {
+    return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  }
+
+  const supabase = createServiceClient()
+
+  const { data } = await supabase
+    .from('mm_mastery')
+    .update({ is_hidden, updated_at: new Date().toISOString() })
+    .eq('child_id', childId)
+    .eq('standard_code', standardCode)
+    .select('id')
+
+  if (!data || data.length === 0) {
+    await supabase.from('mm_mastery').insert({
+      child_id: childId,
+      standard_code: standardCode,
+      status: 'not_started',
+      is_hidden,
+    })
+  }
+
+  return NextResponse.json({ ok: true })
+}
+
 export async function PUT(req: NextRequest) {
   // Bulk upsert
   const { childId, standardCodes, status } = await req.json()

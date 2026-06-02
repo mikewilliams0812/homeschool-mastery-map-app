@@ -1,30 +1,52 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { EyeOff } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { StatusPill } from '@/components/ui/StatusPill'
-import type { MasteryHistory, MasteryStatus, StandardNote, StandardWithMastery } from '@/types'
+import { InfoBubble } from '@/components/ui/InfoBubble'
+import { cn } from '@/lib/utils'
+import type { MasteryHistory, MasteryStatus, Priority, StandardNote, StandardWithMastery } from '@/types'
 
 const STATUSES: MasteryStatus[] = ['not_started', 'in_progress', 'mastered', 'skipped']
+
+const PRIORITIES: { value: Priority; label: string }[] = [
+  { value: 'essential', label: 'Essential' },
+  { value: 'useful', label: 'Useful' },
+  { value: 'optional', label: 'Optional' },
+  { value: 'skip', label: 'Skip' },
+]
 
 interface StandardDetailPanelProps {
   standard: StandardWithMastery
   childId: string
   onStatusChange: (code: string, status: MasteryStatus) => void
+  onPriorityChange: (code: string, priority: Priority | null) => void
+  onHideStandard: (code: string) => void
 }
 
-export function StandardDetailPanel({ standard, childId, onStatusChange }: StandardDetailPanelProps) {
+export function StandardDetailPanel({
+  standard,
+  childId,
+  onStatusChange,
+  onPriorityChange,
+  onHideStandard,
+}: StandardDetailPanelProps) {
   const [notes, setNotes] = useState<StandardNote[]>([])
   const [history, setHistory] = useState<MasteryHistory[]>([])
   const [noteText, setNoteText] = useState('')
   const [saving, setSaving] = useState(false)
   const [loadingNotes, setLoadingNotes] = useState(false)
+  const [localPriority, setLocalPriority] = useState<Priority | null>(
+    standard.mastery?.priority ?? null
+  )
 
   const currentStatus = standard.mastery?.status ?? 'not_started'
 
   useEffect(() => {
+    setLocalPriority(standard.mastery?.priority ?? null)
     loadNotes()
     loadHistory()
   }, [standard.code, childId])
@@ -68,18 +90,27 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
     }
   }
 
+  function handlePriorityClick(p: Priority) {
+    const newPriority = localPriority === p ? null : p
+    setLocalPriority(newPriority)
+    onPriorityChange(standard.code, newPriority)
+  }
+
   return (
     <div className="bg-[#FDFAF6] border-t border-[#E8DFD1] px-4 pt-4 pb-6">
       {/* Status row */}
       <div className="flex items-center gap-2 mb-4 flex-wrap">
-        <span className="text-xs text-[#8A827B] font-medium">Status:</span>
+        <span className="flex items-center gap-1 text-xs text-[#8A827B] font-medium">
+          Status
+          <InfoBubble text="Track where this standard stands for this child." />
+        </span>
         {STATUSES.map((s) => (
           <button
             key={s}
             onClick={() => onStatusChange(standard.code, s)}
             className={`transition-all ${
               s === currentStatus
-                ? 'opacity-100 ring-2 ring-offset-1 ring-[#3D6B4F] rounded-full'
+                ? 'opacity-100 ring-2 ring-offset-1 ring-[#7B9E87] rounded-full'
                 : 'opacity-50 hover:opacity-80'
             }`}
           >
@@ -97,9 +128,35 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
 
         {/* OVERVIEW */}
         <TabsContent value="overview" className="mt-0 space-y-4">
+          {/* Parent Priority */}
+          <div>
+            <div className="flex items-center gap-1 mb-2">
+              <span className="text-xs font-semibold text-[#8A827B] uppercase tracking-wide">
+                Parent Priority
+              </span>
+              <InfoBubble text="Set how important this standard is for your family." />
+            </div>
+            <div className="flex bg-[#F5F1EB] rounded-lg p-1 gap-0.5">
+              {PRIORITIES.map((p) => (
+                <button
+                  key={p.value}
+                  onClick={() => handlePriorityClick(p.value)}
+                  className={cn(
+                    'flex-1 py-1.5 rounded-md text-xs font-medium transition-all',
+                    localPriority === p.value
+                      ? 'bg-white text-[#3D3935] shadow-sm'
+                      : 'text-[#8A827B] hover:text-[#3D3935]'
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {standard.parent_friendly_explanation && (
-            <div className="bg-[#EDF5F0] rounded-xl p-4">
-              <p className="text-xs font-semibold text-[#3D6B4F] uppercase tracking-wide mb-1">
+            <div className="bg-[#EEF4F0] rounded-xl p-4">
+              <p className="text-xs font-semibold text-[#7B9E87] uppercase tracking-wide mb-1">
                 What this means
               </p>
               <p className="text-sm text-[#3D3935] leading-relaxed">
@@ -107,10 +164,14 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
               </p>
             </div>
           )}
+
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[#8A827B] uppercase tracking-wide">
-              Official standard
-            </p>
+            <div className="flex items-center gap-1">
+              <p className="text-xs font-semibold text-[#8A827B] uppercase tracking-wide">
+                Official Wording
+              </p>
+              <InfoBubble text="The exact language from the state's education guidelines." />
+            </div>
             <p className="text-sm text-[#3D3935] leading-relaxed">{standard.description}</p>
             <p className="text-xs text-[#8A827B] mt-1">Code: {standard.code}</p>
           </div>
@@ -118,18 +179,24 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
 
         {/* NOTES */}
         <TabsContent value="notes" className="mt-0 space-y-3">
+          <div className="flex items-center gap-1 mb-1">
+            <span className="text-xs font-semibold text-[#8A827B] uppercase tracking-wide">
+              Parent Notes
+            </span>
+            <InfoBubble text="Optional note for yourself. Nothing is required." />
+          </div>
           <div className="space-y-2">
             <Textarea
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               placeholder="Add a note about your child's progress with this standard…"
-              className="text-sm min-h-[80px] resize-none border-[#E8DFD1] bg-white focus:border-[#3D6B4F]"
+              className="text-sm min-h-[80px] resize-none border-[#E8DFD1] bg-white focus:border-[#7B9E87]"
             />
             <Button
               size="sm"
               onClick={handleSaveNote}
               disabled={!noteText.trim() || saving}
-              className="bg-[#3D6B4F] hover:bg-[#2E5440] text-white text-xs"
+              className="bg-[#7B9E87] hover:bg-[#6B8E77] text-white text-xs"
             >
               {saving ? 'Saving…' : 'Save Note'}
             </Button>
@@ -165,7 +232,7 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
             <div className="space-y-2">
               {history.map((h) => (
                 <div key={h.id} className="flex items-start gap-3">
-                  <div className="w-2 h-2 rounded-full bg-[#3D6B4F] mt-1.5 flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-[#7B9E87] mt-1.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm text-[#3D3935]">
                       {h.old_status ? (
@@ -194,6 +261,20 @@ export function StandardDetailPanel({ standard, childId, onStatusChange }: Stand
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Hide Standard */}
+      <div className="mt-6 pt-4 border-t border-[#E8DFD1]">
+        <button
+          onClick={() => onHideStandard(standard.code)}
+          className="flex items-center gap-2 text-xs text-[#8A827B] hover:text-[#3D3935] transition-colors"
+        >
+          <EyeOff className="w-3.5 h-3.5" />
+          Hide Standard
+        </button>
+        <p className="text-xs text-[#C8C0B8] mt-1">
+          Hidden standards can be restored in Settings.
+        </p>
+      </div>
     </div>
   )
 }

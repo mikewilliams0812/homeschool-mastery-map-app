@@ -9,19 +9,19 @@ const STATUS_CONFIG: Record<
 > = {
   not_started: {
     label: 'Not Started',
-    className: 'bg-[#F5F1EB] text-[#8A827B] border-[#E8DFD1]',
+    className: 'bg-[#E8E2D9] text-[#6B5E4E] border-transparent',
   },
   in_progress: {
     label: 'In Progress',
-    className: 'bg-[#FDF3E7] text-[#C47B2B] border-[#F0D5B0]',
+    className: 'bg-[#C47B2B] text-white border-transparent',
   },
   mastered: {
     label: 'Mastered',
-    className: 'bg-[#EDF5F0] text-[#3D6B4F] border-[#B8D9C5]',
+    className: 'bg-[#7B9E87] text-white border-transparent',
   },
   skipped: {
-    label: 'Skipped',
-    className: 'bg-[#F9EDEA] text-[#8B4A3A] border-[#E8C5BF]',
+    label: 'Skipped by Parent',
+    className: 'bg-[#8B4A3A] text-white border-transparent',
   },
 }
 

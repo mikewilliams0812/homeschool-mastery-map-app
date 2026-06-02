@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { InfoBubble } from '@/components/ui/InfoBubble'
 
 const GRADES = [
   { value: 'all', label: 'All' },
@@ -22,21 +23,27 @@ interface GradeSelectorProps {
 
 export function GradeSelector({ selected, onChange }: GradeSelectorProps) {
   return (
-    <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none">
-      {GRADES.map(({ value, label }) => (
-        <button
-          key={value}
-          onClick={() => onChange(value)}
-          className={cn(
-            'flex-shrink-0 w-8 h-8 rounded-lg text-xs font-semibold transition-colors',
-            selected === value
-              ? 'bg-[#3D6B4F] text-white'
-              : 'bg-[#F5F1EB] text-[#8A827B] hover:bg-[#E8DFD1] hover:text-[#3D3935]'
-          )}
-        >
-          {label}
-        </button>
-      ))}
+    <div className="flex items-center gap-2">
+      <span className="flex-shrink-0 flex items-center gap-1 text-xs font-medium text-[#8A827B]">
+        Grade
+        <InfoBubble text="Grade helps organize standards. Your child can work on any grade at any time." />
+      </span>
+      <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none flex-1">
+        {GRADES.map(({ value, label }) => (
+          <button
+            key={value}
+            onClick={() => onChange(value)}
+            className={cn(
+              'flex-shrink-0 w-8 h-8 rounded-lg text-xs font-semibold transition-colors',
+              selected === value
+                ? 'bg-[#7B9E87] text-white'
+                : 'bg-[#F5F1EB] text-[#8A827B] hover:bg-[#E8DFD1] hover:text-[#3D3935]'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

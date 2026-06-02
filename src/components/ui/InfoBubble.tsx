@@ -18,7 +18,7 @@ export function InfoBubble({ text, className }: InfoBubbleProps) {
         className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#E8DFD1] text-[#8A827B] text-[10px] font-bold leading-none cursor-help hover:bg-[#D5C9B8] transition-colors"
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        onClick={() => setOpen((v) => !v)}
+        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }}
         aria-label="More info"
       >
         i

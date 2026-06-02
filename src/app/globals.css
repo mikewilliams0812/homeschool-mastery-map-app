@@ -56,7 +56,7 @@
   --card-foreground: #3D3935;
   --popover: #FFFFFF;
   --popover-foreground: #3D3935;
-  --primary: #3D6B4F;
+  --primary: #7B9E87;
   --primary-foreground: #FFFFFF;
   --secondary: #F0EBE1;
   --secondary-foreground: #3D2E1E;
@@ -68,12 +68,12 @@
   --destructive-foreground: #FFFFFF;
   --border: #E8DFD1;
   --input: #E8DFD1;
-  --ring: #3D6B4F;
+  --ring: #7B9E87;
   --radius: 0.625rem;
 
   /* Status semantic colors */
-  --mastered: #3D6B4F;
-  --mastered-bg: #EDF5F0;
+  --mastered: #7B9E87;
+  --mastered-bg: #EEF4F0;
   --in-progress: #C47B2B;
   --in-progress-bg: #FDF3E7;
   --not-started: #8A827B;
@@ -82,7 +82,7 @@
   --skipped-bg: #F9EDEA;
 
   /* Chart colors (earthy palette) */
-  --chart-1: #3D6B4F;
+  --chart-1: #7B9E87;
   --chart-2: #C47B2B;
   --chart-3: #8A827B;
   --chart-4: #8B4A3A;
@@ -91,12 +91,12 @@
   /* Sidebar */
   --sidebar: #F5F1EB;
   --sidebar-foreground: #3D3935;
-  --sidebar-primary: #3D6B4F;
+  --sidebar-primary: #7B9E87;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EDF5F0;
+  --sidebar-accent: #EEF4F0;
   --sidebar-accent-foreground: #3D3935;
   --sidebar-border: #E8DFD1;
-  --sidebar-ring: #3D6B4F;
+  --sidebar-ring: #7B9E87;
 }
 
 @layer base {

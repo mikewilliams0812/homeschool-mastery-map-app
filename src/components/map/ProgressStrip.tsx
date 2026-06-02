@@ -1,5 +1,6 @@
 'use client'
 
+import { InfoBubble } from '@/components/ui/InfoBubble'
 import type { StandardWithMastery } from '@/types'
 
 interface ProgressStripProps {
@@ -23,7 +24,7 @@ export function ProgressStrip({ standards }: ProgressStripProps) {
       <div className="flex h-2 rounded-full overflow-hidden bg-[#F5F1EB] gap-px">
         {mastered > 0 && (
           <div
-            className="bg-[#3D6B4F] rounded-l-full transition-all"
+            className="bg-[#7B9E87] rounded-l-full transition-all"
             style={{ width: `${pct(mastered)}%` }}
           />
         )}
@@ -49,8 +50,9 @@ export function ProgressStrip({ standards }: ProgressStripProps) {
       {/* Legend */}
       <div className="flex items-center gap-4 mt-2 text-xs text-[#8A827B] flex-wrap">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-[#3D6B4F] inline-block" />
+          <span className="w-2 h-2 rounded-full bg-[#7B9E87] inline-block" />
           <strong className="text-[#3D3935]">{mastered}</strong> mastered
+          <InfoBubble text="You believe your child understands this skill well enough to use it confidently." />
         </span>
         <span className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-[#C47B2B] inline-block" />
@@ -63,7 +65,8 @@ export function ProgressStrip({ standards }: ProgressStripProps) {
         {skipped > 0 && (
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#8B4A3A] inline-block" />
-            <strong className="text-[#3D3935]">{skipped}</strong> skipped
+            <strong className="text-[#3D3935]">{skipped}</strong> skipped by parent
+            <InfoBubble text="You have chosen not to focus on this standard right now or possibly at all." />
           </span>
         )}
         <span className="ml-auto text-[#8A827B]">{total} total</span>
